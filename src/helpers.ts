@@ -1,5 +1,5 @@
-import { jsonld } from "@metascraper/helpers";
 import { decodeHTML } from "entities";
+import { jsonrepair } from "jsonrepair";
 import type { RulesOptions, RulesTestOptions, Test } from "metascraper";
 
 type JsonLdNode = Record<string, unknown>;
@@ -15,6 +15,21 @@ const isProductType = (type: unknown) =>
         (t) => typeof t === "string" && PRODUCT_TYPES.has(t.replace(/^https?:\/\/schema\.org\//, "")),
     );
 
+// Same parsing as $jsonld in @metascraper/helpers (JSON.parse, then jsonrepair), but keeping
+// each node as written: that helper drops object-valued @graph and merges the wrapper's
+// properties into every @graph item.
+const parseJsonLd = (text: string): unknown => {
+    try {
+        return JSON.parse(text);
+    } catch {
+        try {
+            return JSON.parse(jsonrepair(text));
+        } catch {
+            return undefined;
+        }
+    }
+};
+
 function* jsonLdNodes(value: unknown): Generator<JsonLdNode> {
     if (Array.isArray(value)) {
         for (const item of value) yield* jsonLdNodes(item);
@@ -29,11 +44,12 @@ function* jsonLdNodes(value: unknown): Generator<JsonLdNode> {
  * Returns the name of the first JSON-LD node typed `Product` or `ProductGroup` that has a
  * non-empty string name. Pages often have other blocks first (`Organization`, `WebSite`,
  * `BreadcrumbList`) whose `name` is not the product's, and `$jsonld("name")` returns the first
- * `name` on the page. Uses the same parsed (and repaired) JSON-LD and the same HTML entity
- * decoding as `$jsonld`.
+ * `name` on the page. Parses, repairs and decodes HTML entities like `$jsonld`.
  */
 export const $jsonldProductName = ($: RulesTestOptions["htmlDom"]): string | undefined => {
-    for (const node of jsonLdNodes(jsonld($))) {
+    const scripts = $('script[type="application/ld+json"]').toArray();
+    const nodes = jsonLdNodes(scripts.map((script) => parseJsonLd($(script).text())));
+    for (const node of nodes) {
         if (!isProductType(node["@type"]) || typeof node.name !== "string") continue;
         const name = decodeHTML(node.name).trim();
         if (name) return name;

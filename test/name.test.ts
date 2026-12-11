@@ -57,6 +57,32 @@ test.for([
         expected: "Anvil",
     },
     {
+        case: "@graph as a single object",
+        html: page(organization, JSON.stringify({ "@graph": { "@type": "Product", name: "Anvil" } })),
+        expected: "Anvil",
+    },
+    {
+        case: "nested @graph",
+        html: page(organization, JSON.stringify({ "@graph": [{ "@graph": [{ "@type": "Product", name: "Anvil" }] }] })),
+        expected: "Anvil",
+    },
+    {
+        case: "nameless product in a @graph does not take the wrapper's name",
+        html: page(
+            JSON.stringify({ "@type": "Organization", name: "Store", "@graph": [{ "@type": "Product" }] }),
+            JSON.stringify({ "@type": "Product", name: "Anvil" }),
+        ),
+        expected: "Anvil",
+    },
+    {
+        case: "product wrapping a @graph",
+        html: page(
+            organization,
+            JSON.stringify({ "@type": "Product", name: "Anvil", "@graph": [JSON.parse(organization)] }),
+        ),
+        expected: "Anvil",
+    },
+    {
         case: "invalid jsonld block before the product",
         html: page(organization, "{ not json", JSON.stringify({ "@type": "Product", name: "Anvil" })),
         expected: "Anvil",
