@@ -11,6 +11,9 @@ importers:
       '@metascraper/helpers':
         specifier: ^5.58.4
         version: 5.58.4(debug@4.4.3)
+      entities:
+        specifier: ~8.1.0
+        version: 8.1.0
     devDependencies:
       '@types/node':
         specifier: ^26.6.5

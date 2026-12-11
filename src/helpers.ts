@@ -1,32 +1,42 @@
+import { jsonld } from "@metascraper/helpers";
+import { decodeHTML } from "entities";
 import type { RulesOptions, RulesTestOptions, Test } from "metascraper";
 
-type JsonLdItem = Record<string, unknown>;
+type JsonLdNode = Record<string, unknown>;
 
+const PRODUCT_TYPES = new Set(["Product", "ProductGroup"]);
+
+const isJsonLdNode = (value: unknown): value is JsonLdNode =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
+// Accepts "Product", "https://schema.org/Product" (or http) and arrays of types.
 const isProductType = (type: unknown) =>
-    (Array.isArray(type) ? type : [type]).some((t) => t === "Product" || t === "ProductGroup");
+    (Array.isArray(type) ? type : [type]).some(
+        (t) => typeof t === "string" && PRODUCT_TYPES.has(t.replace(/^https?:\/\/schema\.org\//, "")),
+    );
+
+function* jsonLdNodes(value: unknown): Generator<JsonLdNode> {
+    if (Array.isArray(value)) {
+        for (const item of value) yield* jsonLdNodes(item);
+        return;
+    }
+    if (!isJsonLdNode(value)) return;
+    yield value;
+    if (value["@graph"] !== undefined) yield* jsonLdNodes(value["@graph"]);
+}
 
 /**
- * Returns the first JSON-LD item whose `@type` is `Product` or `ProductGroup`, looking in every
- * `application/ld+json` script and inside `@graph`. Pages often have other blocks first
- * (`Organization`, `WebSite`, `BreadcrumbList`) whose `name` is not the product's.
+ * Returns the name of the first JSON-LD node typed `Product` or `ProductGroup` that has a
+ * non-empty string name. Pages often have other blocks first (`Organization`, `WebSite`,
+ * `BreadcrumbList`) whose `name` is not the product's, and `$jsonld("name")` returns the first
+ * `name` on the page. Uses the same parsed (and repaired) JSON-LD and the same HTML entity
+ * decoding as `$jsonld`.
  */
-export const $jsonldProduct = ($: RulesTestOptions["htmlDom"]): JsonLdItem | undefined => {
-    for (const element of $('script[type="application/ld+json"]').toArray()) {
-        let json: unknown;
-        try {
-            json = JSON.parse($(element).text());
-        } catch {
-            continue;
-        }
-        const items = (Array.isArray(json) ? json : [json]).flatMap((item: unknown) => {
-            const graph = (item as JsonLdItem | null)?.["@graph"];
-            return Array.isArray(graph) ? graph : [item];
-        });
-        const product = items.find(
-            (item: unknown): item is JsonLdItem =>
-                typeof item === "object" && item !== null && isProductType((item as JsonLdItem)["@type"]),
-        );
-        if (product) return product;
+export const $jsonldProductName = ($: RulesTestOptions["htmlDom"]): string | undefined => {
+    for (const node of jsonLdNodes(jsonld($))) {
+        if (!isProductType(node["@type"]) || typeof node.name !== "string") continue;
+        const name = decodeHTML(node.name).trim();
+        if (name) return name;
     }
 };
 

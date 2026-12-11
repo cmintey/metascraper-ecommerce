@@ -29,7 +29,8 @@
         "fetch-url": "node scripts/fetch-url.js"
     },
     "dependencies": {
-        "@metascraper/helpers": "^5.58.4"
+        "@metascraper/helpers": "^5.58.4",
+        "entities": "~8.1.0"
     },
     "devDependencies": {
         "@types/node": "^26.6.5",

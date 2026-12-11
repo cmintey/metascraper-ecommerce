@@ -1,6 +1,6 @@
 import { $jsonld } from "@metascraper/helpers";
 
-import { $jsonldProduct, toPriceFormat } from "./helpers.js";
+import { $jsonldProductName, toPriceFormat } from "./helpers.js";
 import createSites from "./sites/index.js";
 import type { EcommerceMetadataRules } from "./types.js";
 
@@ -14,10 +14,7 @@ export default () => {
         brand: [...sites.brand, ({ htmlDom: $ }) => $jsonld("brand.name")($), ({ htmlDom: $ }) => $jsonld("brand")($)],
         name: [
             ...sites.name,
-            ({ htmlDom: $ }) => {
-                const name = $jsonldProduct($)?.name;
-                return typeof name === "string" ? name.trim() || undefined : undefined;
-            },
+            ({ htmlDom: $ }) => $jsonldProductName($),
             ({ htmlDom: $ }) => $jsonld("name")($),
             ({ htmlDom: $ }) => $('[property="og:title"]').prop("content")?.trim(),
             ({ htmlDom: $ }) => $("#productTitle").prop("innerText")?.trim(), // amazon
