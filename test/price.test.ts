@@ -41,3 +41,12 @@ test("jsonld product with variants -- flat", async ({ scraper }) => {
     expect(metadata.currency).toBe("USD");
     expect(metadata.brand).toBe("Good brand");
 });
+
+test("jsonld product name when another jsonld block comes first", async ({ scraper }) => {
+    const html = await useData("jsonld_organization_before_product.html");
+    const url = "https://www.example.com";
+    const metadata = await scraper({ html, url });
+    expect(metadata.name).toBe("Executive Anvil");
+    expect(metadata.price).toBe("58.50");
+    expect(metadata.currency).toBe("EUR");
+});

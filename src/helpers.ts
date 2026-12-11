@@ -1,4 +1,34 @@
-import type { RulesOptions, Test } from "metascraper";
+import type { RulesOptions, RulesTestOptions, Test } from "metascraper";
+
+type JsonLdItem = Record<string, unknown>;
+
+const isProductType = (type: unknown) =>
+    (Array.isArray(type) ? type : [type]).some((t) => t === "Product" || t === "ProductGroup");
+
+/**
+ * Returns the first JSON-LD item whose `@type` is `Product` or `ProductGroup`, looking in every
+ * `application/ld+json` script and inside `@graph`. Pages often have other blocks first
+ * (`Organization`, `WebSite`, `BreadcrumbList`) whose `name` is not the product's.
+ */
+export const $jsonldProduct = ($: RulesTestOptions["htmlDom"]): JsonLdItem | undefined => {
+    for (const element of $('script[type="application/ld+json"]').toArray()) {
+        let json: unknown;
+        try {
+            json = JSON.parse($(element).text());
+        } catch {
+            continue;
+        }
+        const items = (Array.isArray(json) ? json : [json]).flatMap((item: unknown) => {
+            const graph = (item as JsonLdItem | null)?.["@graph"];
+            return Array.isArray(graph) ? graph : [item];
+        });
+        const product = items.find(
+            (item: unknown): item is JsonLdItem =>
+                typeof item === "object" && item !== null && isProductType((item as JsonLdItem)["@type"]),
+        );
+        if (product) return product;
+    }
+};
 
 export const toPriceFormat = (price: string | undefined | null) => {
     if (!price) return;
