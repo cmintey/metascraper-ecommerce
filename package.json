@@ -33,10 +33,10 @@
     },
     "devDependencies": {
         "@types/node": "^26.6.5",
-        "@vitest/ui": "5.0.1",
+        "@vitest/ui": "5.1.2",
         "impit": "^0.14.6",
         "metascraper": "^5.58.5",
-        "oxfmt": "^0.73.0",
+        "oxfmt": "^0.81.0",
         "oxlint": "^1.88.0",
         "oxlint-tsgolint": "^7.0.2004",
         "prettier": "^3.9.10",
@@ -49,5 +49,5 @@
     "peerDependencies": {
         "metascraper": "^5.58.5"
     },
-    "packageManager": "pnpm@11.27.1+sha512.a81d4c21b9b09a4b0aebf90ef5e527d4262bdda322d26082978cb549023ac6d9cafc98b19fffaa5c71db438a65f70224edb78d7311187861ff96480d1cdca23c"
+    "packageManager": "pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96"
 }
