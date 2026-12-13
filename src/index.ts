@@ -1,6 +1,5 @@
-import { $jsonld } from "@metascraper/helpers";
-
 import { toPriceFormat } from "./helpers.js";
+import { jsonldProduct, jsonldProductGroup } from "./jsonld.js";
 import createSites from "./sites/index.js";
 import type { EcommerceMetadataRules } from "./types.js";
 
@@ -11,10 +10,16 @@ import type { EcommerceMetadataRules } from "./types.js";
 export default () => {
     const sites = createSites();
     const rules: EcommerceMetadataRules = {
-        brand: [...sites.brand, ({ htmlDom: $ }) => $jsonld("brand.name")($), ({ htmlDom: $ }) => $jsonld("brand")($)],
+        brand: [
+            ...sites.brand,
+            ({ htmlDom: $ }) => jsonldProduct($)?.brand,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.brand,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.hasVariant?.brand,
+        ],
         name: [
             ...sites.name,
-            ({ htmlDom: $ }) => $jsonld("name")($),
+            ({ htmlDom: $ }) => jsonldProduct($)?.name,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.name,
             ({ htmlDom: $ }) => $('[property="og:title"]').prop("content")?.trim(),
             ({ htmlDom: $ }) => $("#productTitle").prop("innerText")?.trim(), // amazon
         ],
@@ -24,6 +29,8 @@ export default () => {
         ],
         image: [
             ...sites.image,
+            ({ htmlDom: $ }) => jsonldProduct($)?.image,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.image,
             ({ htmlDom: $ }) => $('[property="og:image:secure_url"]').attr("content"),
             ({ htmlDom: $, url }) => {
                 const image = $('[property="og:image"]').attr("content");
@@ -37,49 +44,46 @@ export default () => {
 
                 if (image) return image;
             },
-            ({ htmlDom: $ }) => $jsonld("image.image")($),
-            ({ htmlDom: $ }) => $jsonld("image.url")($),
-            ({ htmlDom: $ }) => $jsonld("image.0")($),
-            ({ htmlDom: $ }) => $jsonld("image")($),
             ({ htmlDom: $ }) => $('meta.swiftype[name="image"]').attr("content"),
         ],
         currency: [
             ...sites.currency,
+            ({ htmlDom: $ }) => jsonldProduct($)?.offers?.priceCurrency,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.hasVariant?.offers?.priceCurrency,
             ({ htmlDom: $ }) => $('[property="og:price:currency"]').attr("content"),
             ({ htmlDom: $ }) => $("[itemprop=priceCurrency]").prop("innerText")?.trim(), // walmart ?
-            ({ htmlDom: $ }) => $jsonld("offers.priceCurrency")($),
-            ({ htmlDom: $ }) => $jsonld("offers.0.priceCurrency")($),
             ({ htmlDom: $ }) => $('[property="product:price:currency"]').attr("content"),
         ],
         sku: [
             ...sites.sku,
-            ({ htmlDom: $ }) => $jsonld("sku")($),
-            ({ htmlDom: $ }) => $jsonld("offers.sku")($),
-            ({ htmlDom: $ }) => $jsonld("offers.0.sku")($),
+            ({ htmlDom: $ }) => jsonldProduct($)?.sku,
+            ({ htmlDom: $ }) => jsonldProduct($)?.offers?.sku,
             ({ htmlDom: $ }) => $("[itemprop=sku]").html(),
         ],
         price: [
             ...sites.price,
+            ({ htmlDom: $ }) => toPriceFormat(jsonldProduct($)?.offers?.price),
+            ({ htmlDom: $ }) => toPriceFormat(jsonldProduct($)?.offers?.lowPrice),
+            ({ htmlDom: $ }) => toPriceFormat(jsonldProduct($)?.offers?.highPrice),
+            ({ htmlDom: $ }) => toPriceFormat(jsonldProductGroup($)?.hasVariant?.offers?.price),
+            ({ htmlDom: $ }) => toPriceFormat(jsonldProductGroup($)?.hasVariant?.offers?.lowPrice),
+            ({ htmlDom: $ }) => toPriceFormat(jsonldProductGroup($)?.hasVariant?.offers?.highPrice),
             ({ htmlDom: $ }) => toPriceFormat($('[property="og:price:amount"]').attr("content")),
             ({ htmlDom: $ }) => toPriceFormat($("[itemprop=price]").first().text().trim()), // walmart ?
             ({ htmlDom: $ }) => toPriceFormat($('[property="product:price:amount"]').attr("content")),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("price")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("offers.price")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("offers.0.price")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("0.offers.price")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("offers.lowPrice")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("offers.0.lowPrice")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("offers.highPrice")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("offers.0.highPrice")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("hasVariant.offers.price")($)),
-            ({ htmlDom: $ }) => toPriceFormat($jsonld("hasVariant.offers.0.price")($)),
             ({ htmlDom: $ }) => toPriceFormat($("#attach-base-product-price").attr("value")),
             ({ htmlDom: $ }) => toPriceFormat($("span.price-amount").html()),
         ],
         retailer: [
             ...sites.retailer,
+
+            ({ htmlDom: $ }) => jsonldProduct($)?.offers?.seller,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.hasVariant?.offers?.seller,
+            ({ htmlDom: $ }) => jsonldProduct($)?.seller,
+            ({ htmlDom: $ }) => jsonldProductGroup($)?.hasVariant?.seller,
+
+            // ({ htmlDom: $ }) => $jsonld("seller.name")($),
             ({ htmlDom: $ }) => $('[property="og:site_name"]').attr("content"),
-            ({ htmlDom: $ }) => $jsonld("seller.name")($),
         ],
     };
     rules.pkgName = "metascraper-ecommerce";

@@ -1,7 +1,11 @@
 import type { RulesOptions, Test } from "metascraper";
 
-export const toPriceFormat = (price: string | undefined | null) => {
+export const toPriceFormat = (price: string | number | undefined | null) => {
     if (!price) return;
+
+    if (typeof price === "number") {
+        return price.toFixed(2);
+    }
 
     if (typeof price === "string") {
         // remove all non-numeric characters and symbols like $, € and others others.
