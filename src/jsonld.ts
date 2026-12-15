@@ -141,20 +141,14 @@ function scoreProductGroup(group: ProductGroup): number {
     return score;
 }
 
+const productValidator: (obj: JsonLdNode) => Product = memoize((obj) => ProductSchema.parse(obj));
+
+const productGroupValidator: (obj: JsonLdNode) => ProductGroup = memoize((obj) => ProductGroupSchema.parse(obj));
+
 export function jsonldProduct($: HtmlDomType): Product | undefined {
-    return jsonld<Product>(
-        $,
-        "Product",
-        memoize((obj) => ProductSchema.parse(obj)),
-        scoreProduct,
-    );
+    return jsonld<Product>($, "Product", productValidator, scoreProduct);
 }
 
 export function jsonldProductGroup($: HtmlDomType): ProductGroup | undefined {
-    return jsonld<ProductGroup>(
-        $,
-        "ProductGroup",
-        memoize((obj) => ProductGroupSchema.parse(obj)),
-        scoreProductGroup,
-    );
+    return jsonld<ProductGroup>($, "ProductGroup", productGroupValidator, scoreProductGroup);
 }

@@ -29,6 +29,7 @@
         "fetch-url": "node scripts/fetch-url.js"
     },
     "dependencies": {
+        "@isaacs/ttlcache": "^2.1.5",
         "entities": "^9.0.0",
         "zod": "^4.6.7"
     },
