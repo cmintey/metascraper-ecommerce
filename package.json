@@ -41,7 +41,7 @@
         "oxlint": "^1.88.0",
         "oxlint-tsgolint": "^7.0.2004",
         "prettier": "^3.9.10",
-        "puppeteer": "^25.14.0",
+        "puppeteer": "^26.0.0",
         "strip-ansi": "^7.2.0",
         "tsdown": "^0.23.1",
         "typescript": "~6.0.3",
