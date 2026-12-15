@@ -205,8 +205,8 @@ importers:
         specifier: ^0.14.6
         version: 0.14.10
       metascraper:
-        specifier: ^5.58.5
-        version: 5.61.1(debug@4.4.3)
+        specifier: ^6.0.0
+        version: 6.0.7(debug@4.4.3)
       oxfmt:
         specifier: ^0.82.0
         version: 0.82.0
@@ -316,8 +316,8 @@ packages:
     resolution: {integrity: sha512-CfBK4/EZ73uN/6b5/wOfvWju1Ev/6H+uXqS2Vqd7/dEQTyOsvv4BdOHDqESp4Efa9YyrPPvN3IHU+C4z9FAo3Q==}
     engines: {node: '>= 18'}
 
-  '@metascraper/helpers@5.61.1':
-    resolution: {integrity: sha512-xJju8AC2ybnRSljxkKBUj1dVrrKBczXlSTo+SGtCL51CNHrc69tZQL7OUff01M7M9C5l1mYPX8Bj0Gz+33mimg==}
+  '@metascraper/helpers@6.0.7':
+    resolution: {integrity: sha512-ZRW7831HOyydnP1400R/z5fM+/+6HNnzyDQ9ECAiNHLY+NSM9Pr3TDE5FlL8JzG3ig2B6H60T/lflqskKXZdgQ==}
     engines: {node: '>= 22.13'}
 
   '@oxc-project/types@0.154.0':
@@ -1329,8 +1329,8 @@ packages:
   memoize-one@7.0.0:
     resolution: {integrity: sha512-2N/rFuzS9eTTDXVmo/PO86KmapXPCOqDgR3eOnmWW1NVW8YXGzXcTWMKiGq/VAsYVl42Pd8rQ2DMsoYunIATLw==}
 
-  metascraper@5.61.1:
-    resolution: {integrity: sha512-1yJ6eMoyVC9FjQBjfdCIkTSi17kMdmnmrG9r1+HbpxUrv8VvXE4ft8LLgxIzVtIXeBtW3rrjTLi6Gt2cBCv4cQ==}
+  metascraper@6.0.7:
+    resolution: {integrity: sha512-LevY0aB9zftv4pf5ONiQkfwML60vfM8iCaYWkHKN/ogif7FLU6OVHzv0P5i47ZBVnxC5ROsmzBhL9msKHBnOig==}
     engines: {node: '>= 22'}
 
   microsoft-capitalize@1.0.8:
@@ -1934,7 +1934,7 @@ snapshots:
 
   '@kikobeats/time-span@1.0.13': {}
 
-  '@metascraper/helpers@5.61.1(debug@4.4.3)':
+  '@metascraper/helpers@6.0.7(debug@4.4.3)':
     dependencies:
       audio-extensions: 0.0.0
       chrono-node: 2.10.3
@@ -2630,9 +2630,9 @@ snapshots:
 
   memoize-one@7.0.0: {}
 
-  metascraper@5.61.1(debug@4.4.3):
+  metascraper@6.0.7(debug@4.4.3):
     dependencies:
-      '@metascraper/helpers': 5.61.1(debug@4.4.3)
+      '@metascraper/helpers': 6.0.7(debug@4.4.3)
       cheerio: 1.2.0
       debug-logfmt: 1.4.15(debug@4.4.3)
       whoops: 5.1.4
